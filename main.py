@@ -31,6 +31,11 @@ def main():
         data = fh.read()
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise SystemExit("scene.png is not a PNG")
+    # Gate: at most 1 MiB and 1024x1024. The IHDR chunk carries the size.
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    if (width, height) != (1024, 1024) or len(data) > 1_048_576:
+        raise SystemExit(f"scene.png is {width}x{height}, {len(data)} bytes: over the gate")
     dest = output_path()
     with open(dest, "wb") as fh:
         fh.write(data)
